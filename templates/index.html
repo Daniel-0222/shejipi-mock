@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}首页{% endblock %}
+
+{% block content %}
+<!-- Hero / Featured Article -->
+{% if articles %}
+<section class="hero">
+    {% set featured = articles[0] %}
+    <a href="{{ url_for('article', id=featured.id) }}" class="hero__link">
+        <div class="hero__image-wrapper">
+            <img src="{{ featured.cover_image or url_for('static', filename='images/placeholder-hero.svg') }}" alt="{{ featured.title }}" class="hero__image">
+            <div class="hero__overlay">
+                <span class="hero__category-badge">{{ featured.category.name }}</span>
+                <h2 class="hero__title">{{ featured.title }}</h2>
+                <p class="hero__summary">{{ featured.summary | truncate(120) }}</p>
+                <div class="hero__meta">
+                    <span class="hero__author">{{ featured.author.name }}</span>
+                    <span class="hero__date">{{ featured.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+        </div>
+    </a>
+</section>
+{% endif %}
+
+<!-- Category Quick Nav -->
+<section class="category-nav">
+    <div class="category-nav__pills">
+        <a href="{{ url_for('index') }}" class="category-nav__pill category-nav__pill--active">全部</a>
+        {% for cat in categories %}
+            <a href="{{ url_for('category', slug=cat.slug) }}" class="category-nav__pill">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Main Content + Sidebar -->
+<div class="page-layout">
+    <div class="page-layout__main">
+        <!-- Article Grid -->
+        <section class="article-grid">
+            <h2 class="section-title">最新文章</h2>
+            <div class="article-grid__list">
+                {% for article in articles %}
+                <article class="article-card">
+                    <a href="{{ url_for('article', id=article.id) }}" class="article-card__link">
+                        <div class="article-card__image-wrapper">
+                            <img src="{{ article.cover_image or url_for('static', filename='images/placeholder.svg') }}" alt="{{ article.title }}" class="article-card__image" loading="lazy">
+                            <span class="article-card__category-badge">{{ article.category.name }}</span>
+                        </div>
+                        <div class="article-card__body">
+                            <h3 class="article-card__title">{{ article.title }}</h3>
+                            <p class="article-card__summary">{{ article.summary | truncate(80) }}</p>
+                            <div class="article-card__meta">
+                                <span class="article-card__author">{{ article.author.name }}</span>
+                                <span class="article-card__date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="分页导航">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('index', page=pagination.prev_num) }}" class="pagination__link pagination__link--prev">&laquo; 上一页</a>
+            {% else %}
+                <span class="pagination__link pagination__link--prev pagination__link--disabled">&laquo; 上一页</span>
+            {% endif %}
+
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                        <span class="pagination__link pagination__link--active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('index', page=page_num) }}" class="pagination__link">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="pagination__ellipsis">&hellip;</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if pagination.has_next %}
+                <a href="{{ url_for('index', page=pagination.next_num) }}" class="pagination__link pagination__link--next">下一页 &raquo;</a>
+            {% else %}
+                <span class="pagination__link pagination__link--next pagination__link--disabled">下一页 &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <!-- Trending Articles -->
+        <div class="sidebar__section">
+            <h3 class="sidebar__title">热门文章</h3>
+            <ol class="trending-list">
+                {% for item in trending_articles %}
+                <li class="trending-list__item">
+                    <a href="{{ url_for('article', id=item.id) }}" class="trending-list__link">
+                        <span class="trending-list__rank">{{ loop.index }}</span>
+                        <div class="trending-list__content">
+                            <span class="trending-list__title">{{ item.title }}</span>
+                            <span class="trending-list__views">{{ item.view_count }} 阅读</span>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <!-- Tags Cloud -->
+        <div class="sidebar__section">
+            <h3 class="sidebar__title">热门标签</h3>
+            <div class="tags-cloud">
+                {% for tag in tags %}
+                    <a href="{{ url_for('tag', slug=tag.slug) }}" class="tags-cloud__tag">{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Competitions Promo -->
+        <div class="sidebar__section">
+            <h3 class="sidebar__title">设计大赛</h3>
+            <a href="{{ url_for('competitions') }}" class="sidebar__promo">
+                <span class="sidebar__promo-text">查看最新设计大赛 &rarr;</span>
+            </a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

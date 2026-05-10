@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ competition.title }} - 设计大赛{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb" aria-label="面包屑导航">
+    <a href="{{ url_for('index') }}" class="breadcrumb__link">首页</a>
+    <span class="breadcrumb__separator">&gt;</span>
+    <a href="{{ url_for('competitions') }}" class="breadcrumb__link">设计大赛</a>
+    <span class="breadcrumb__separator">&gt;</span>
+    <span class="breadcrumb__current">{{ competition.title | truncate(30) }}</span>
+</nav>
+
+<div class="competition-detail">
+    <!-- Header -->
+    <header class="competition-detail__header">
+        <div class="competition-detail__status">
+            <span class="competition-detail__status-badge competition-detail__status-badge--{{ competition.status }}">
+                {% if competition.status == 'ongoing' %}进行中
+                {% elif competition.status == 'upcoming' %}即将开始
+                {% elif competition.status == 'ended' %}已结束
+                {% endif %}
+            </span>
+        </div>
+        <h1 class="competition-detail__title">{{ competition.title }}</h1>
+        <div class="competition-detail__meta">
+            <span class="competition-detail__organizer">主办方：{{ competition.organizer }}</span>
+        </div>
+    </header>
+
+    <!-- Cover Image -->
+    {% if competition.cover_image %}
+    <div class="competition-detail__cover">
+        <img src="{{ competition.cover_image }}" alt="{{ competition.title }}" class="competition-detail__cover-image">
+    </div>
+    {% endif %}
+
+    <!-- Key Info -->
+    <div class="competition-detail__info-grid">
+        <div class="competition-detail__info-item">
+            <span class="competition-detail__info-label">报名截止</span>
+            <span class="competition-detail__info-value">{{ competition.deadline.strftime('%Y年%m月%d日') }}</span>
+        </div>
+        {% if competition.prize %}
+        <div class="competition-detail__info-item">
+            <span class="competition-detail__info-label">奖金/奖品</span>
+            <span class="competition-detail__info-value">{{ competition.prize }}</span>
+        </div>
+        {% endif %}
+        {% if competition.website %}
+        <div class="competition-detail__info-item">
+            <span class="competition-detail__info-label">官方网站</span>
+            <a href="{{ competition.website }}" class="competition-detail__info-value competition-detail__info-link" target="_blank" rel="noopener noreferrer">访问官网</a>
+        </div>
+        {% endif %}
+        {% if competition.category %}
+        <div class="competition-detail__info-item">
+            <span class="competition-detail__info-label">大赛类型</span>
+            <span class="competition-detail__info-value">{{ competition.category }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Description -->
+    <section class="competition-detail__section">
+        <h2 class="competition-detail__section-title">大赛介绍</h2>
+        <div class="competition-detail__content">
+            {{ competition.description | safe }}
+        </div>
+    </section>
+
+    <!-- Rules -->
+    {% if competition.rules %}
+    <section class="competition-detail__section">
+        <h2 class="competition-detail__section-title">参赛规则</h2>
+        <div class="competition-detail__content">
+            {{ competition.rules | safe }}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Timeline -->
+    {% if competition.timeline %}
+    <section class="competition-detail__section">
+        <h2 class="competition-detail__section-title">时间安排</h2>
+        <div class="competition-detail__timeline">
+            {% for event in competition.timeline %}
+            <div class="competition-detail__timeline-item">
+                <span class="competition-detail__timeline-date">{{ event.date }}</span>
+                <span class="competition-detail__timeline-event">{{ event.description }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Share -->
+    <div class="share-buttons">
+        <span class="share-buttons__label">分享大赛：</span>
+        <a href="#" class="share-buttons__btn share-buttons__btn--weibo" title="分享到微博">微博</a>
+        <a href="#" class="share-buttons__btn share-buttons__btn--wechat" title="分享到微信">微信</a>
+        <a href="#" class="share-buttons__btn share-buttons__btn--qq" title="分享到QQ">QQ</a>
+    </div>
+</div>
+{% endblock %}

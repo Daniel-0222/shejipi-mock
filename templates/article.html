@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb" aria-label="面包屑导航">
+    <a href="{{ url_for('index') }}" class="breadcrumb__link">首页</a>
+    <span class="breadcrumb__separator">&gt;</span>
+    <a href="{{ url_for('category', slug=article.category.slug) }}" class="breadcrumb__link">{{ article.category.name }}</a>
+    <span class="breadcrumb__separator">&gt;</span>
+    <span class="breadcrumb__current">{{ article.title | truncate(30) }}</span>
+</nav>
+
+<div class="article-layout">
+    <!-- Article Main Content -->
+    <article class="article-detail">
+        <header class="article-detail__header">
+            <h1 class="article-detail__title">{{ article.title }}</h1>
+            <div class="article-detail__meta">
+                <a href="{{ url_for('author', id=article.author.id) }}" class="article-detail__author">
+                    <img src="{{ article.author.avatar or url_for('static', filename='images/avatar-default.svg') }}" alt="{{ article.author.name }}" class="article-detail__author-avatar">
+                    <span class="article-detail__author-name">{{ article.author.name }}</span>
+                </a>
+                <span class="article-detail__date">{{ article.created_at.strftime('%Y年%m月%d日') }}</span>
+                <span class="article-detail__views">{{ article.view_count }} 次阅读</span>
+                <a href="{{ url_for('category', slug=article.category.slug) }}" class="article-detail__category-tag">{{ article.category.name }}</a>
+            </div>
+        </header>
+
+        <!-- Cover Image -->
+        {% if article.cover_image %}
+        <div class="article-detail__cover">
+            <img src="{{ article.cover_image }}" alt="{{ article.title }}" class="article-detail__cover-image">
+        </div>
+        {% endif %}
+
+        <!-- Article Body -->
+        <div class="article-detail__content">
+            {{ article.content | safe }}
+        </div>
+
+        <!-- Tags -->
+        {% if article.tags %}
+        <div class="article-detail__tags">
+            <span class="article-detail__tags-label">标签：</span>
+            {% for tag in article.tags %}
+                <a href="{{ url_for('tag', slug=tag.slug) }}" class="article-detail__tag">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Share Buttons -->
+        <div class="share-buttons">
+            <span class="share-buttons__label">分享：</span>
+            <a href="#" class="share-buttons__btn share-buttons__btn--weibo" title="分享到微博">微博</a>
+            <a href="#" class="share-buttons__btn share-buttons__btn--wechat" title="分享到微信">微信</a>
+            <a href="#" class="share-buttons__btn share-buttons__btn--qq" title="分享到QQ">QQ</a>
+            <a href="#" class="share-buttons__btn share-buttons__btn--douban" title="分享到豆瓣">豆瓣</a>
+        </div>
+    </article>
+
+    <!-- Related Articles -->
+    {% if related_articles %}
+    <section class="related-articles">
+        <h2 class="related-articles__title">相关文章</h2>
+        <div class="related-articles__grid">
+            {% for related in related_articles %}
+            <article class="article-card article-card--small">
+                <a href="{{ url_for('article', id=related.id) }}" class="article-card__link">
+                    <div class="article-card__image-wrapper">
+                        <img src="{{ related.cover_image or url_for('static', filename='images/placeholder.svg') }}" alt="{{ related.title }}" class="article-card__image" loading="lazy">
+                    </div>
+                    <div class="article-card__body">
+                        <h3 class="article-card__title">{{ related.title }}</h3>
+                        <div class="article-card__meta">
+                            <span class="article-card__date">{{ related.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Comments Section -->
+    <section class="comments" id="comments">
+        <h2 class="comments__title">评论 ({{ comments | length if comments else 0 }})</h2>
+
+        <!-- Existing Comments -->
+        <div class="comments__list">
+            {% if comments %}
+                {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment__avatar">
+                        <img src="{{ url_for('static', filename='images/avatar-default.svg') }}" alt="{{ comment.author_name }}" class="comment__avatar-img">
+                    </div>
+                    <div class="comment__body">
+                        <div class="comment__header">
+                            <span class="comment__author">{{ comment.author_name }}</span>
+                            <span class="comment__date">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="comment__content">
+                            <p>{{ comment.content }}</p>
+                        </div>
+                        <div class="comment__actions">
+                            <button class="comment__like-btn" data-comment-id="{{ comment.id }}">
+                                <span class="comment__like-icon">&#10084;</span>
+                                <span class="comment__like-count">{{ comment.like_count }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="comments__empty">暂无评论，来发表第一条评论吧！</p>
+            {% endif %}
+        </div>
+
+        <!-- Comment Form -->
+        <div class="comment-form">
+            <h3 class="comment-form__title">发表评论</h3>
+            <form id="comment-form" class="comment-form__form">
+                <input type="hidden" name="article_id" value="{{ article.id }}">
+                <div class="comment-form__row">
+                    <div class="comment-form__field">
+                        <label for="comment-name" class="comment-form__label">昵称</label>
+                        <input type="text" id="comment-name" name="author_name" class="comment-form__input" required placeholder="请输入您的昵称">
+                    </div>
+                    <div class="comment-form__field">
+                        <label for="comment-email" class="comment-form__label">邮箱</label>
+                        <input type="email" id="comment-email" name="author_email" class="comment-form__input" placeholder="请输入您的邮箱（不会公开）">
+                    </div>
+                </div>
+                <div class="comment-form__field">
+                    <label for="comment-content" class="comment-form__label">评论内容</label>
+                    <textarea id="comment-content" name="content" class="comment-form__textarea" rows="5" required placeholder="请输入您的评论..."></textarea>
+                </div>
+                <button type="submit" class="comment-form__submit">提交评论</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

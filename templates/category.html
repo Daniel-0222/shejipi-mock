@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb" aria-label="面包屑导航">
+    <a href="{{ url_for('index') }}" class="breadcrumb__link">首页</a>
+    <span class="breadcrumb__separator">&gt;</span>
+    <span class="breadcrumb__current">{{ category.name }}</span>
+</nav>
+
+<!-- Category Header -->
+<section class="category-header">
+    <h1 class="category-header__title">{{ category.name }}</h1>
+    {% if category.description %}
+        <p class="category-header__description">{{ category.description }}</p>
+    {% endif %}
+</section>
+
+<!-- Article Grid -->
+<section class="article-grid">
+    <div class="article-grid__list">
+        {% for article in articles %}
+        <article class="article-card">
+            <a href="{{ url_for('article', id=article.id) }}" class="article-card__link">
+                <div class="article-card__image-wrapper">
+                    <img src="{{ article.cover_image or url_for('static', filename='images/placeholder.svg') }}" alt="{{ article.title }}" class="article-card__image" loading="lazy">
+                    <span class="article-card__category-badge">{{ category.name }}</span>
+                </div>
+                <div class="article-card__body">
+                    <h3 class="article-card__title">{{ article.title }}</h3>
+                    <p class="article-card__summary">{{ article.summary | truncate(80) }}</p>
+                    <div class="article-card__meta">
+                        <span class="article-card__author">{{ article.author.name }}</span>
+                        <span class="article-card__date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+            </a>
+        </article>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state__message">该分类下暂无文章</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Pagination -->
+{% if pagination %}
+<nav class="pagination" aria-label="分页导航">
+    {% if pagination.has_prev %}
+        <a href="{{ url_for('category', slug=category.slug, page=pagination.prev_num) }}" class="pagination__link pagination__link--prev">&laquo; 上一页</a>
+    {% else %}
+        <span class="pagination__link pagination__link--prev pagination__link--disabled">&laquo; 上一页</span>
+    {% endif %}
+
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if page_num %}
+            {% if page_num == pagination.page %}
+                <span class="pagination__link pagination__link--active">{{ page_num }}</span>
+            {% else %}
+                <a href="{{ url_for('category', slug=category.slug, page=page_num) }}" class="pagination__link">{{ page_num }}</a>
+            {% endif %}
+        {% else %}
+            <span class="pagination__ellipsis">&hellip;</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+        <a href="{{ url_for('category', slug=category.slug, page=pagination.next_num) }}" class="pagination__link pagination__link--next">下一页 &raquo;</a>
+    {% else %}
+        <span class="pagination__link pagination__link--next pagination__link--disabled">下一页 &raquo;</span>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

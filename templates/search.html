@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}搜索：{{ query }}{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <h1 class="search-page__title">搜索</h1>
+
+    <!-- Search Form -->
+    <div class="search-page__form-wrapper">
+        <form action="{{ url_for('search') }}" method="get" class="search-page__form">
+            <div class="search-page__input-group">
+                <input type="text" name="q" value="{{ query }}" class="search-page__input" placeholder="输入关键词搜索..." aria-label="搜索关键词">
+                <select name="category" class="search-page__category-filter">
+                    <option value="">全部分类</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="search-page__submit">搜索</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if query %}
+    <div class="search-results">
+        {% if articles %}
+            <p class="search-results__count">找到 <strong>{{ total_results }}</strong> 条与"{{ query }}"相关的结果</p>
+
+            <div class="search-results__list">
+                {% for article in articles %}
+                <article class="search-result-item">
+                    <div class="search-result-item__content">
+                        <h3 class="search-result-item__title">
+                            <a href="{{ url_for('article', id=article.id) }}">{{ article.title }}</a>
+                        </h3>
+                        <p class="search-result-item__summary">{{ article.summary | truncate(150) }}</p>
+                        <div class="search-result-item__meta">
+                            <span class="search-result-item__category">{{ article.category.name }}</span>
+                            <span class="search-result-item__date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                            <span class="search-result-item__author">{{ article.author.name }}</span>
+                        </div>
+                    </div>
+                    {% if article.cover_image %}
+                    <div class="search-result-item__thumbnail">
+                        <img src="{{ article.cover_image }}" alt="{{ article.title }}" loading="lazy">
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination %}
+            <nav class="pagination" aria-label="分页导航">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('search', q=query, category=selected_category, page=pagination.prev_num) }}" class="pagination__link pagination__link--prev">&laquo; 上一页</a>
+                {% else %}
+                    <span class="pagination__link pagination__link--prev pagination__link--disabled">&laquo; 上一页</span>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                            <span class="pagination__link pagination__link--active">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('search', q=query, category=selected_category, page=page_num) }}" class="pagination__link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination__ellipsis">&hellip;</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('search', q=query, category=selected_category, page=pagination.next_num) }}" class="pagination__link pagination__link--next">下一页 &raquo;</a>
+                {% else %}
+                    <span class="pagination__link pagination__link--next pagination__link--disabled">下一页 &raquo;</span>
+                {% endif %}
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="search-results__empty">
+                <div class="search-results__empty-icon">&#128269;</div>
+                <h2 class="search-results__empty-title">未找到相关结果</h2>
+                <p class="search-results__empty-message">抱歉，没有找到与"{{ query }}"相关的内容。</p>
+                <p class="search-results__empty-suggestion">建议：</p>
+                <ul class="search-results__suggestions">
+                    <li>检查关键词是否有拼写错误</li>
+                    <li>尝试使用更简短或更通用的关键词</li>
+                    <li>尝试不同的分类筛选</li>
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="search-results__empty">
+        <p class="search-results__empty-message">请输入关键词开始搜索</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

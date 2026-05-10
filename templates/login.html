@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}登录{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-form-wrapper">
+        <h1 class="auth-form__title">登录</h1>
+        <p class="auth-form__subtitle">欢迎回到设计癖</p>
+
+        {% if error %}
+        <div class="auth-form__error">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}" method="post" class="auth-form">
+            <div class="auth-form__field">
+                <label for="email" class="auth-form__label">邮箱地址</label>
+                <input type="email" id="email" name="email" class="auth-form__input" required placeholder="请输入您的邮箱" value="{{ request.form.get('email', '') }}">
+            </div>
+
+            <div class="auth-form__field">
+                <label for="password" class="auth-form__label">密码</label>
+                <input type="password" id="password" name="password" class="auth-form__input" required placeholder="请输入您的密码">
+            </div>
+
+            <div class="auth-form__options">
+                <label class="auth-form__checkbox">
+                    <input type="checkbox" name="remember" value="1">
+                    <span>记住我</span>
+                </label>
+                <a href="{{ url_for('forgot_password') }}" class="auth-form__forgot-link">忘记密码？</a>
+            </div>
+
+            <button type="submit" class="auth-form__submit">登录</button>
+        </form>
+
+        <div class="auth-form__footer">
+            <p>还没有账号？<a href="{{ url_for('register') }}" class="auth-form__switch-link">立即注册</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}设计大赛{% endblock %}
+
+{% block content %}
+<div class="competitions-page">
+    <h1 class="competitions-page__title">设计大赛</h1>
+    <p class="competitions-page__intro">发现全球最新设计大赛，展示你的创意才华</p>
+
+    <!-- Status Filter -->
+    <div class="competitions-page__filters">
+        <a href="{{ url_for('competitions') }}" class="competitions-page__filter {% if not status_filter %}competitions-page__filter--active{% endif %}">全部</a>
+        <a href="{{ url_for('competitions', status='ongoing') }}" class="competitions-page__filter {% if status_filter == 'ongoing' %}competitions-page__filter--active{% endif %}">进行中</a>
+        <a href="{{ url_for('competitions', status='upcoming') }}" class="competitions-page__filter {% if status_filter == 'upcoming' %}competitions-page__filter--active{% endif %}">即将开始</a>
+        <a href="{{ url_for('competitions', status='ended') }}" class="competitions-page__filter {% if status_filter == 'ended' %}competitions-page__filter--active{% endif %}">已结束</a>
+    </div>
+
+    <!-- Competition Cards -->
+    {% if competitions %}
+    <div class="competitions-grid">
+        {% for comp in competitions %}
+        <article class="competition-card">
+            <a href="{{ url_for('competition_detail', id=comp.id) }}" class="competition-card__link">
+                {% if comp.cover_image %}
+                <div class="competition-card__image-wrapper">
+                    <img src="{{ comp.cover_image }}" alt="{{ comp.title }}" class="competition-card__image" loading="lazy">
+                    <span class="competition-card__status-badge competition-card__status-badge--{{ comp.status }}">
+                        {% if comp.status == 'ongoing' %}进行中
+                        {% elif comp.status == 'upcoming' %}即将开始
+                        {% elif comp.status == 'ended' %}已结束
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+                <div class="competition-card__body">
+                    <h3 class="competition-card__title">{{ comp.title }}</h3>
+                    <div class="competition-card__details">
+                        <div class="competition-card__detail">
+                            <span class="competition-card__label">主办方：</span>
+                            <span class="competition-card__value">{{ comp.organizer }}</span>
+                        </div>
+                        <div class="competition-card__detail">
+                            <span class="competition-card__label">截止日期：</span>
+                            <span class="competition-card__value">{{ comp.deadline.strftime('%Y年%m月%d日') }}</span>
+                        </div>
+                        {% if comp.prize %}
+                        <div class="competition-card__detail">
+                            <span class="competition-card__label">奖金：</span>
+                            <span class="competition-card__value competition-card__value--prize">{{ comp.prize }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="competition-card__summary">{{ comp.description | striptags | truncate(80) }}</p>
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination %}
+    <nav class="pagination" aria-label="分页导航">
+        {% if pagination.has_prev %}
+            <a href="{{ url_for('competitions', status=status_filter, page=pagination.prev_num) }}" class="pagination__link pagination__link--prev">&laquo; 上一页</a>
+        {% else %}
+            <span class="pagination__link pagination__link--prev pagination__link--disabled">&laquo; 上一页</span>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == pagination.page %}
+                    <span class="pagination__link pagination__link--active">{{ page_num }}</span>
+                {% else %}
+                    <a href="{{ url_for('competitions', status=status_filter, page=page_num) }}" class="pagination__link">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="pagination__ellipsis">&hellip;</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <a href="{{ url_for('competitions', status=status_filter, page=pagination.next_num) }}" class="pagination__link pagination__link--next">下一页 &raquo;</a>
+        {% else %}
+            <span class="pagination__link pagination__link--next pagination__link--disabled">下一页 &raquo;</span>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <p class="empty-state__message">暂无设计大赛信息</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

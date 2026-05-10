@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}注册{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-form-wrapper">
+        <h1 class="auth-form__title">注册</h1>
+        <p class="auth-form__subtitle">加入设计癖，发现设计之美</p>
+
+        {% if errors %}
+        <div class="auth-form__error">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('register') }}" method="post" class="auth-form">
+            <div class="auth-form__field">
+                <label for="name" class="auth-form__label">用户名</label>
+                <input type="text" id="name" name="name" class="auth-form__input" required placeholder="请输入您的用户名" value="{{ request.form.get('name', '') }}">
+            </div>
+
+            <div class="auth-form__field">
+                <label for="email" class="auth-form__label">邮箱地址</label>
+                <input type="email" id="email" name="email" class="auth-form__input" required placeholder="请输入您的邮箱" value="{{ request.form.get('email', '') }}">
+            </div>
+
+            <div class="auth-form__field">
+                <label for="password" class="auth-form__label">密码</label>
+                <input type="password" id="password" name="password" class="auth-form__input" required placeholder="请设置密码（至少6位）" minlength="6">
+            </div>
+
+            <div class="auth-form__field">
+                <label for="password_confirm" class="auth-form__label">确认密码</label>
+                <input type="password" id="password_confirm" name="password_confirm" class="auth-form__input" required placeholder="请再次输入密码">
+            </div>
+
+            <div class="auth-form__options">
+                <label class="auth-form__checkbox">
+                    <input type="checkbox" name="agree_terms" value="1" required>
+                    <span>我已阅读并同意<a href="{{ url_for('privacy') }}">隐私政策</a>和服务条款</span>
+                </label>
+            </div>
+
+            <button type="submit" class="auth-form__submit">注册</button>
+        </form>
+
+        <div class="auth-form__footer">
+            <p>已有账号？<a href="{{ url_for('login') }}" class="auth-form__switch-link">立即登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

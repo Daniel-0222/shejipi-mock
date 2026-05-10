@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author.name }} - 作者主页{% endblock %}
+
+{% block content %}
+<div class="author-page">
+    <!-- Author Profile -->
+    <section class="author-profile">
+        <div class="author-profile__avatar-wrapper">
+            <img src="{{ author.avatar or url_for('static', filename='images/avatar-default.svg') }}" alt="{{ author.name }}" class="author-profile__avatar">
+        </div>
+        <div class="author-profile__info">
+            <h1 class="author-profile__name">{{ author.name }}</h1>
+            {% if author.bio %}
+                <p class="author-profile__bio">{{ author.bio }}</p>
+            {% endif %}
+            <div class="author-profile__stats">
+                <span class="author-profile__stat">
+                    <strong>{{ article_count }}</strong> 篇文章
+                </span>
+                <span class="author-profile__stat">
+                    <strong>{{ total_views }}</strong> 总阅读量
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Author's Articles -->
+    <section class="author-articles">
+        <h2 class="author-articles__title">发表的文章</h2>
+
+        {% if articles %}
+        <div class="author-articles__list">
+            {% for article in articles %}
+            <article class="article-list-item">
+                <div class="article-list-item__image-wrapper">
+                    <a href="{{ url_for('article', id=article.id) }}">
+                        <img src="{{ article.cover_image or url_for('static', filename='images/placeholder.svg') }}" alt="{{ article.title }}" class="article-list-item__image" loading="lazy">
+                    </a>
+                </div>
+                <div class="article-list-item__content">
+                    <h3 class="article-list-item__title">
+                        <a href="{{ url_for('article', id=article.id) }}">{{ article.title }}</a>
+                    </h3>
+                    <p class="article-list-item__summary">{{ article.summary | truncate(100) }}</p>
+                    <div class="article-list-item__meta">
+                        <span class="article-list-item__category">{{ article.category.name }}</span>
+                        <span class="article-list-item__date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                        <span class="article-list-item__views">{{ article.view_count }} 阅读</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav class="pagination" aria-label="分页导航">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('author', id=author.id, page=pagination.prev_num) }}" class="pagination__link pagination__link--prev">&laquo; 上一页</a>
+            {% else %}
+                <span class="pagination__link pagination__link--prev pagination__link--disabled">&laquo; 上一页</span>
+            {% endif %}
+
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                        <span class="pagination__link pagination__link--active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('author', id=author.id, page=page_num) }}" class="pagination__link">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="pagination__ellipsis">&hellip;</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if pagination.has_next %}
+                <a href="{{ url_for('author', id=author.id, page=pagination.next_num) }}" class="pagination__link pagination__link--next">下一页 &raquo;</a>
+            {% else %}
+                <span class="pagination__link pagination__link--next pagination__link--disabled">下一页 &raquo;</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state__message">该作者暂无发表的文章</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
